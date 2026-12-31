@@ -27,7 +27,7 @@
     "@aws-sdk/s3-request-presigner": "^3.940.0",
     "@prisma/client": "^5.22.0",
     "@sentry/node": "^10.27.0",
-    "@sentry/profiling-node": "^10.27.0",
+    "@sentry/profiling-node": "^11.29.0",
     "@subscore/common": "file:../common",
     "@types/multer": "^2.0.0",
     "bcrypt": "^6.0.0",
