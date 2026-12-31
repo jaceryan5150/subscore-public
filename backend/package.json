@@ -31,7 +31,7 @@
     "@subscore/common": "file:../common",
     "@types/multer": "^2.0.0",
     "bcrypt": "^6.0.0",
-    "bullmq": "^5.64.1",
+    "bullmq": "^6.9.13",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "docx": "^9.5.1",
