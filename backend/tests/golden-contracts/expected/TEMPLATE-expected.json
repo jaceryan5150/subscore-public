@@ -1,0 +1,27 @@
+{
+  "contractFile": "contract-XXX-description.txt",
+  "description": "Brief description of contract (e.g., 'Electrical subcontract in Texas with pay-when-paid clause')",
+
+  "expectedOverallRiskScore": 0,
+  "expectedOverallRiskLevel": "medium",
+  "acceptableRiskScoreRange": {
+    "min": 0,
+    "max": 100,
+    "comment": "Acceptable range for overall risk score (±10 points is typical tolerance)"
+  },
+
+  "expectedHighRiskClauses": {
+    "minCount": 0,
+    "clauseTypes": [],
+    "comment": "Minimum number of high-risk clauses expected and their types (e.g., indemnity, payment, termination)"
+  },
+
+  "expectedClauseTypes": {
+    "mustDetect": [],
+    "comment": "Clause types that MUST be detected (e.g., payment, indemnity, warranty, termination, dispute_resolution)"
+  },
+
+  "keyRiskFactors": [],
+
+  "notes": "Manual analysis notes about what makes this contract risky or unique"
+}

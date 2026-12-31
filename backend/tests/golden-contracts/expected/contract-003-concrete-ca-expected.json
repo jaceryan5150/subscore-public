@@ -1,0 +1,27 @@
+{
+  "contractFile": "contract-003-concrete-ca.txt",
+  "description": "Concrete subcontract in California",
+
+  "expectedOverallRiskScore": 0,
+  "expectedOverallRiskLevel": "medium",
+  "acceptableRiskScoreRange": {
+    "min": 0,
+    "max": 100,
+    "comment": "TODO: Fill in after manual analysis"
+  },
+
+  "expectedHighRiskClauses": {
+    "minCount": 0,
+    "clauseTypes": [],
+    "comment": "TODO: Identify high-risk clauses after manual review"
+  },
+
+  "expectedClauseTypes": {
+    "mustDetect": ["payment", "indemnity", "warranty", "termination", "dispute_resolution"],
+    "comment": "Key clause types that should be identified"
+  },
+
+  "keyRiskFactors": [],
+
+  "notes": "TODO: Complete manual analysis and fill in expected values"
+}

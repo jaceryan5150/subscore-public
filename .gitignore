@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+deps/
+# Builds
+dist/
+build/
+_build/
+*.beam
+.elixir_ls/
+erl_crash.dump
+# Env / secrets
+.env
+.env.local
+.env.*.local
+# Misc
+*.log
+.DS_Store
+coverage/

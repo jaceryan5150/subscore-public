@@ -1,0 +1,702 @@
+// SUBSCORE APP - Prisma Schema
+// Database schema for contract analysis platform
+// Generator and datasource
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL") // Neon: non-pooled for migrations + LISTEN/NOTIFY
+}
+
+// ========================================
+// Organization & Users (Multi-tenant)
+// ========================================
+
+model Organization {
+  id                String   @id @default(uuid())
+  name              String
+  industry          String?
+  annualRevenueBand String?  @map("annual_revenue_band")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  users           User[]
+  contracts       Contract[]
+  substrateEvents SubstrateEvent[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  email          String    @unique
+  hashedPassword String    @map("hashed_password")
+  role           String    @default("member") // "admin" | "member"
+  firstName      String?   @map("first_name")
+  lastName       String?   @map("last_name")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  lastLoginAt    DateTime? @map("last_login_at")
+
+  // Relations
+  organization      Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedContracts Contract[]
+  clauseFeedback    ClauseFeedback[]
+  revisionFeedback  ClauseRevisionFeedback[]
+
+  @@index([organizationId])
+  @@map("users")
+}
+
+// ========================================
+// Contract
+// ========================================
+
+model Contract {
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  uploadedByUserId String   @map("uploaded_by_user_id")
+  title            String
+  gcName           String?  @map("gc_name") // General Contractor name
+  projectName      String?  @map("project_name")
+  status           String   @default("not_started") // "not_started" | "in_progress" | "completed" | "failed"
+  sourceFileUrl    String   @map("source_file_url")
+  fileType         String   @map("file_type")
+  fileSizeBytes    Int      @map("file_size_bytes")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedBy   User         @relation(fields: [uploadedByUserId], references: [id])
+  analyses     Analysis[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([organizationId, status]) // Composite index for filtered org queries
+  @@index([organizationId, createdAt]) // Composite index for sorted org queries
+  @@map("contracts")
+}
+
+// ========================================
+// Analysis & Clauses
+// ========================================
+
+model Analysis {
+  id               String    @id @default(uuid())
+  contractId       String    @map("contract_id")
+  status           String    @default("not_started") // "not_started" | "in_progress" | "completed" | "failed"
+  overallRiskScore Int?      @map("overall_risk_score") // 0-100
+  overallRiskLevel String?   @map("overall_risk_level") // "low" | "medium" | "high"
+  mainThemes       String[]  @map("main_themes") // Array of themes
+  summaryText      String?   @map("summary_text") @db.Text
+  llmModel         String?   @map("llm_model") // e.g., "gpt-4-turbo"
+  promptVersion    String?   @map("prompt_version") // e.g., "1.0.0"
+  rulesetVersion   String?   @map("ruleset_version") // e.g., "1.2.0"
+  escalationLevel  String?   @map("escalation_level") // "none" | "recommended_counsel_review" | "mandatory_counsel_review"
+  negotiationNotes String?   @map("negotiation_notes") @db.Text
+  startedAt        DateTime? @map("started_at")
+  completedAt      DateTime? @map("completed_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  contract         Contract                 @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  clauses          Clause[]
+  checkpoints      AnalysisCheckpoint[]
+  clauseFeedback   ClauseFeedback[]
+  revisionFeedback ClauseRevisionFeedback[]
+
+  @@index([contractId])
+  @@index([status])
+  @@index([contractId, status]) // Composite index for contract analysis filtering
+  @@map("analyses")
+}
+
+model Clause {
+  id         String  @id @default(uuid())
+  analysisId String  @map("analysis_id")
+  index      Int // Order in document
+  heading    String?
+  text       String  @db.Text
+  pageStart  Int?    @map("page_start")
+  pageEnd    Int?    @map("page_end")
+  sectionId  String? @map("section_id")
+
+  // Classification
+  clauseType String? @map("clause_type")
+  subType    String? @map("sub_type")
+
+  // LLM risk assessment
+  llmRiskLevel   String? @map("llm_risk_level")
+  llmRiskScore   Int?    @map("llm_risk_score")
+  llmExplanation String? @map("llm_explanation") @db.Text
+
+  // Rules engine adjustments
+  ruleHits          String[] @map("rule_hits")
+  tags              String[]
+  adjustedRiskScore Int?     @map("adjusted_risk_score")
+  adjustedRiskLevel String?  @map("adjusted_risk_level")
+
+  // Negotiation agent output (Phase 2+)
+  suggestedRevision String? @map("suggested_revision") @db.Text // DEPRECATED - kept for backward compatibility
+  negotiationPoints String? @map("negotiation_points") @db.Text
+
+  // NEW: Two-tier surgical edit system
+  safeEditText       String? @map("safe_edit_text") @db.Text
+  safeEditRationale  String? @map("safe_edit_rationale") @db.Text
+  safeEditConfidence Int?    @map("safe_edit_confidence") // 0-100
+
+  stretchEditText       String? @map("stretch_edit_text") @db.Text
+  stretchEditRationale  String? @map("stretch_edit_rationale") @db.Text
+  stretchEditConfidence Int?    @map("stretch_edit_confidence") // 0-100
+
+  // Edit metadata
+  editStrategy   String?  @map("edit_strategy") // "surgical" | "moderate" | "comprehensive"
+  changedPhrases String[] @map("changed_phrases") // ["60 days", "reasonable time"]
+
+  // QA / consistency agent output (Phase 2+)
+  qaFlags String[] @map("qa_flags")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  analysis         Analysis                 @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  feedback         ClauseFeedback[]
+  revisionFeedback ClauseRevisionFeedback[]
+
+  @@index([analysisId])
+  @@index([clauseType])
+  @@index([adjustedRiskLevel])
+  @@index([analysisId, adjustedRiskLevel]) // Composite index for risk-filtered clause queries
+  @@index([analysisId, clauseType]) // Composite index for type-filtered clause queries
+  @@map("clauses")
+}
+
+// ========================================
+// Analysis Checkpoints (State Snapshots)
+// ========================================
+
+model AnalysisCheckpoint {
+  id            String   @id @default(uuid())
+  analysisId    String   @map("analysis_id")
+  phase         String // "parsing" | "clause_typing" | "risk_assessment" | etc.
+  stateSnapshot String   @map("state_snapshot") @db.Text // JSON of ContractReviewState
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relations
+  analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@index([analysisId])
+  @@index([phase])
+  @@map("analysis_checkpoints")
+}
+
+// ========================================
+// Rulesets
+// ========================================
+
+model Ruleset {
+  id        String   @id @default(uuid())
+  version   String   @unique // Semantic version
+  name      String
+  rulesJson String   @map("rules_json") @db.Text // JSON array of Rule[]
+  status    String   @default("draft") // "draft" | "active" | "deprecated"
+  createdBy String?  @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  notes     String?  @db.Text
+
+  @@index([status])
+  @@index([version])
+  @@map("rulesets")
+}
+
+// ========================================
+// Feedback (Phase 2+)
+// ========================================
+
+model ClauseFeedback {
+  id                String   @id @default(uuid())
+  analysisId        String   @map("analysis_id")
+  clauseId          String   @map("clause_id")
+  userId            String   @map("user_id")
+  overrideRiskLevel String?  @map("override_risk_level")
+  overrideRiskScore Int?     @map("override_risk_score")
+  overrideText      String?  @map("override_text") @db.Text
+  comments          String?  @db.Text
+  labels            String[]
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  // Relations
+  analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  clause   Clause   @relation(fields: [clauseId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@index([analysisId])
+  @@index([clauseId])
+  @@index([userId])
+  @@map("clause_feedback")
+}
+
+// ========================================
+// Ruleset Proposals (Meta-Learning - Phase 2+)
+// ========================================
+
+model RulesetProposal {
+  id              String    @id @default(uuid())
+  baseVersion     String    @map("base_version")
+  proposedVersion String    @map("proposed_version")
+  changesJson     String    @map("changes_json") @db.Text // JSON of change objects
+  metricsSnapshot String?   @map("metrics_snapshot") @db.Text // JSON of metrics
+  status          String    @default("pending") // "pending" | "approved" | "rejected"
+  reviewedBy      String?   @map("reviewed_by")
+  reviewedAt      DateTime? @map("reviewed_at")
+  reviewNotes     String?   @map("review_notes") @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@index([status])
+  @@map("ruleset_proposals")
+}
+
+// ========================================
+// Ruleset Evaluations (Offline Testing - Phase 2+)
+// ========================================
+
+model RulesetEvaluation {
+  id               String   @id @default(uuid())
+  rulesetVersion   String   @map("ruleset_version")
+  baselineVersion  String?  @map("baseline_version")
+  sampleSize       Int      @map("sample_size")
+  disagreementRate Float?   @map("disagreement_rate")
+  metricsJson      String?  @map("metrics_json") @db.Text // Additional metrics
+  createdAt        DateTime @default(now()) @map("created_at")
+  notes            String?  @db.Text
+
+  @@index([rulesetVersion])
+  @@map("ruleset_evaluations")
+}
+
+// ========================================
+// Surgical Edit Feedback & Learning System
+// ========================================
+
+model ClauseRevisionFeedback {
+  id         String @id @default(uuid())
+  clauseId   String @map("clause_id")
+  userId     String @map("user_id")
+  analysisId String @map("analysis_id")
+
+  // Which tier was used
+  revisionTier String @map("revision_tier") // "safe" | "stretch" | "custom" | "none"
+
+  // User action
+  action String // "accepted" | "rejected" | "modified" | "dismissed"
+
+  // If modified, store what they changed it to
+  modifiedText String? @map("modified_text") @db.Text
+
+  // Context about why (optional free text)
+  userComment String? @map("user_comment") @db.Text
+
+  // What was suggested (snapshot for learning)
+  suggestedSafe    String? @map("suggested_safe") @db.Text
+  suggestedStretch String? @map("suggested_stretch") @db.Text
+  originalText     String  @map("original_text") @db.Text
+
+  // Clause context (for pattern learning)
+  clauseType String?  @map("clause_type")
+  subType    String?  @map("sub_type")
+  riskScore  Int?     @map("risk_score")
+  ruleHits   String[] @map("rule_hits")
+
+  // Metadata
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  clause   Clause   @relation(fields: [clauseId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id])
+  analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@index([clauseId])
+  @@index([userId])
+  @@index([revisionTier, action]) // For learning analytics
+  @@index([clauseType, action]) // Pattern analysis by type
+  @@map("clause_revision_feedback")
+}
+
+model IndustryBestPractice {
+  id String @id @default(uuid())
+
+  // Pattern identification
+  clauseType  String  @map("clause_type")
+  subType     String? @map("sub_type")
+  riskPattern String? @map("risk_pattern") // e.g., "uncapped-liquidated-damages"
+
+  // The practice
+  practiceType String @map("practice_type") // "surgical_edit" | "negotiation_point" | "rationale"
+
+  // For surgical edits: what to change
+  searchPattern      String? @map("search_pattern") // Regex or exact phrase
+  safeReplacement    String? @map("safe_replacement")
+  stretchReplacement String? @map("stretch_replacement")
+
+  // For negotiation points
+  talkingPoints String[] @map("talking_points")
+
+  // Rationale
+  rationale String @db.Text
+
+  // Confidence metrics
+  successRate Float? @map("success_rate") // % accepted by users
+  sampleSize  Int    @default(0) @map("sample_size")
+
+  // Source
+  source String // "user_feedback" | "expert_curated" | "industry_standard"
+
+  // Status
+  status String @default("active") // "active" | "testing" | "deprecated"
+
+  // Metadata
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  lastUsedAt DateTime? @map("last_used_at")
+
+  @@index([clauseType, status])
+  @@index([practiceType, status])
+  @@map("industry_best_practices")
+}
+
+// ========================================
+// AI Event Sourcing (Audit Trail & Replay)
+// ========================================
+
+/// Immutable log of all AI decisions for audit, debugging, and training
+model AIEvent {
+  id String @id @default(uuid())
+
+  // Context
+  organizationId String  @map("organization_id")
+  analysisId     String? @map("analysis_id")
+  clauseId       String? @map("clause_id")
+  userId         String? @map("user_id")
+
+  // Event classification
+  eventType String @map("event_type")
+  // Types: "model_call" | "classification" | "risk_assessment" | "negotiation_gen"
+  //        | "cache_hit" | "fallback" | "error" | "human_override" | "feedback"
+
+  // What happened
+  eventData Json @map("event_data") @db.JsonB
+  // For model_call: { model, inputTokens, outputTokens, cost, latencyMs }
+  // For classification: { clauseType, confidence, reasoning }
+  // For human_override: { field, oldValue, newValue, reason }
+
+  // Model/prompt tracking
+  modelUsed     String? @map("model_used")
+  promptVersion String? @map("prompt_version")
+
+  // Performance metrics
+  latencyMs  Int?   @map("latency_ms")
+  tokensCost Float? @map("tokens_cost")
+
+  // Causality chain
+  parentEventId String? @map("parent_event_id")
+  correlationId String? @map("correlation_id") // Group related events
+
+  // Timestamp (immutable)
+  occurredAt DateTime @default(now()) @map("occurred_at")
+
+  @@index([organizationId, occurredAt])
+  @@index([analysisId])
+  @@index([eventType, occurredAt])
+  @@index([correlationId])
+  @@index([parentEventId])
+  @@map("ai_events")
+}
+
+// ========================================
+// Prompt Versioning System
+// ========================================
+
+/// Version control for AI prompts with A/B testing support
+model PromptVersion {
+  id String @id @default(uuid())
+
+  // Identification
+  promptName String @map("prompt_name")
+  // Names: "classification_system" | "risk_assessment_system" | "negotiation_system"
+  //        | "summarization_system" | "classification_user" | etc.
+
+  version String // Semantic version: "1.0.0"
+
+  // Content
+  systemPrompt String  @map("system_prompt") @db.Text
+  userTemplate String? @map("user_template") @db.Text
+
+  // Metadata
+  description String? @db.Text
+  changes     String? @db.Text // What changed from previous
+
+  // A/B testing
+  status        String @default("draft")
+  // "draft" | "testing" | "active" | "deprecated"
+  trafficWeight Int    @default(0) @map("traffic_weight") // 0-100 for A/B testing
+
+  // Performance metrics (updated via jobs)
+  totalCalls   Int    @default(0) @map("total_calls")
+  avgLatencyMs Float? @map("avg_latency_ms")
+  avgTokens    Float? @map("avg_tokens")
+  successRate  Float? @map("success_rate") // Based on user feedback
+  costPerCall  Float? @map("cost_per_call")
+
+  // Authorship
+  createdBy    String?   @map("created_by")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  activatedAt  DateTime? @map("activated_at")
+  deprecatedAt DateTime? @map("deprecated_at")
+
+  @@unique([promptName, version])
+  @@index([promptName, status])
+  @@index([status])
+  @@map("prompt_versions")
+}
+
+// ========================================
+// Model Performance Metrics
+// ========================================
+
+/// Daily aggregated metrics for each model/task combination
+model ModelMetrics {
+  id String @id @default(uuid())
+
+  // Dimensions
+  date           DateTime @db.Date
+  model          String // gpt-4o, gpt-4o-mini, claude-3-opus
+  taskType       String   @map("task_type") // classification, analysis, generation
+  promptVersion  String?  @map("prompt_version")
+  organizationId String?  @map("organization_id") // Null = global
+
+  // Usage metrics
+  callCount         Int   @default(0) @map("call_count")
+  totalInputTokens  Int   @default(0) @map("total_input_tokens")
+  totalOutputTokens Int   @default(0) @map("total_output_tokens")
+  totalCost         Float @default(0) @map("total_cost")
+
+  // Performance metrics
+  avgLatencyMs Float? @map("avg_latency_ms")
+  p50LatencyMs Float? @map("p50_latency_ms")
+  p95LatencyMs Float? @map("p95_latency_ms")
+  p99LatencyMs Float? @map("p99_latency_ms")
+
+  // Quality metrics (from feedback)
+  humanOverrideRate Float? @map("human_override_rate") // % of outputs corrected
+  feedbackScoreAvg  Float? @map("feedback_score_avg") // 1-5 rating
+  accuracyEstimate  Float? @map("accuracy_estimate") // Computed from overrides
+
+  // Error tracking
+  errorCount    Int @default(0) @map("error_count")
+  timeoutCount  Int @default(0) @map("timeout_count")
+  fallbackCount Int @default(0) @map("fallback_count")
+  cacheHitCount Int @default(0) @map("cache_hit_count")
+
+  // Metadata
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([date, model, taskType, promptVersion, organizationId])
+  @@index([date])
+  @@index([model, date])
+  @@index([taskType, date])
+  @@index([organizationId, date])
+  @@map("model_metrics")
+}
+
+// ========================================
+// Training Examples (Curated from Feedback)
+// ========================================
+
+/// Curated examples for fine-tuning or few-shot learning
+model TrainingExample {
+  id String @id @default(uuid())
+
+  // Type of example
+  taskType String @map("task_type")
+  // "classification" | "risk_assessment" | "negotiation" | "summarization"
+
+  // Input context
+  inputText   String  @map("input_text") @db.Text
+  clauseType  String? @map("clause_type")
+  contextData Json?   @map("context_data") @db.JsonB
+  // Additional context like GC name, project type, etc.
+
+  // What the AI produced
+  aiOutput Json @map("ai_output") @db.JsonB
+
+  // What the human corrected it to (the "gold" label)
+  goldOutput Json @map("gold_output") @db.JsonB
+
+  // Quality signals
+  quality String @default("unreviewed")
+  // "unreviewed" | "approved" | "rejected" | "needs_review"
+
+  expertReviewed  Boolean @default(false) @map("expert_reviewed")
+  confidenceScore Float?  @map("confidence_score") // How confident is this example
+
+  // Provenance
+  sourceType     String  @map("source_type")
+  // "user_override" | "explicit_feedback" | "expert_annotation" | "synthetic"
+  sourceClauseId String? @map("source_clause_id")
+  sourceUserId   String? @map("source_user_id")
+  sourceOrgId    String? @map("source_org_id")
+
+  // Usage tracking
+  usedInTraining Boolean @default(false) @map("used_in_training")
+  trainingRunId  String? @map("training_run_id")
+  usedAsFewShot  Int     @default(0) @map("used_as_few_shot") // Times used
+
+  // Metadata
+  tags       String[]
+  notes      String?   @db.Text
+  createdAt  DateTime  @default(now()) @map("created_at")
+  reviewedAt DateTime? @map("reviewed_at")
+  reviewedBy String?   @map("reviewed_by")
+
+  @@index([taskType, quality])
+  @@index([clauseType, taskType])
+  @@index([quality])
+  @@index([sourceOrgId])
+  @@map("training_examples")
+}
+
+// ========================================
+// Feedback Campaigns (Structured Collection)
+// ========================================
+
+/// Structured campaigns to collect targeted feedback
+model FeedbackCampaign {
+  id String @id @default(uuid())
+
+  // Campaign details
+  name              String
+  description       String?  @db.Text
+  targetTaskType    String?  @map("target_task_type")
+  targetClauseTypes String[] @map("target_clause_types")
+
+  // Targeting
+  targetOrgs   String[] @map("target_orgs") // Empty = all orgs
+  minRiskScore Int?     @map("min_risk_score")
+  maxRiskScore Int?     @map("max_risk_score")
+
+  // Questions to ask
+  feedbackSchema Json @map("feedback_schema") @db.JsonB
+  // e.g., { questions: [{ id, type, prompt }], ratingScale: 5 }
+
+  // Status
+  status String @default("draft")
+  // "draft" | "active" | "paused" | "completed"
+
+  // Progress
+  targetResponses Int @default(100) @map("target_responses")
+  actualResponses Int @default(0) @map("actual_responses")
+
+  // Time bounds
+  startAt   DateTime? @map("start_at")
+  endAt     DateTime? @map("end_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  createdBy String?   @map("created_by")
+
+  // Relations
+  responses FeedbackCampaignResponse[]
+
+  @@index([status])
+  @@map("feedback_campaigns")
+}
+
+model FeedbackCampaignResponse {
+  id         String  @id @default(uuid())
+  campaignId String  @map("campaign_id")
+  userId     String  @map("user_id")
+  clauseId   String? @map("clause_id")
+  analysisId String? @map("analysis_id")
+
+  // The response data (matches feedbackSchema)
+  responseData Json @map("response_data") @db.JsonB
+
+  // Metadata
+  createdAt   DateTime @default(now()) @map("created_at")
+  timeSpentMs Int?     @map("time_spent_ms")
+
+  // Relations
+  campaign FeedbackCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([userId])
+  @@map("feedback_campaign_responses")
+}
+
+// ========================================
+// Learning Jobs (Background Processing)
+// ========================================
+
+/// Track background jobs for learning system
+model LearningJob {
+  id String @id @default(uuid())
+
+  // Job type
+  jobType String @map("job_type")
+  // "aggregate_metrics" | "extract_examples" | "evaluate_prompts"
+  // | "compute_accuracy" | "generate_proposals"
+
+  // Status
+  status String @default("pending")
+  // "pending" | "running" | "completed" | "failed"
+
+  // Input/Output
+  inputData    Json?   @map("input_data") @db.JsonB
+  outputData   Json?   @map("output_data") @db.JsonB
+  errorMessage String? @map("error_message") @db.Text
+
+  // Timing
+  scheduledFor DateTime? @map("scheduled_for")
+  startedAt    DateTime? @map("started_at")
+  completedAt  DateTime? @map("completed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([jobType, status])
+  @@index([scheduledFor])
+  @@map("learning_jobs")
+}
+
+
+// ========================================
+// Substrate Event Mesh
+// ========================================
+
+/// Persisted substrate events — the organizational memory
+model SubstrateEvent {
+  id             String   @id @default(uuid())
+  type           String
+  source         String   // 'pg_trigger' | 'app' | 'automation'
+  organizationId String   @map("organization_id")
+  entityType     String   @map("entity_type")
+  entityId       String   @map("entity_id")
+  actorId        String?  @map("actor_id")
+  data           Json     @db.JsonB
+  correlationId  String?  @map("correlation_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  // Relations
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, type])
+  @@index([entityType, entityId])
+  @@map("substrate_events")
+}

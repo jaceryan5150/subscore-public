@@ -1,0 +1,33 @@
+{
+  "contractFile": "contract-001-electrical-tx.txt",
+  "description": "Commercial Electrical subcontract in Texas with pay-when-paid, broad indemnity, and no delay damages",
+
+  "expectedOverallRiskScore": 0,
+  "expectedOverallRiskLevel": "high",
+  "acceptableRiskScoreRange": {
+    "min": 0,
+    "max": 100,
+    "comment": "TODO: Fill in after manual analysis"
+  },
+
+  "expectedHighRiskClauses": {
+    "minCount": 3,
+    "clauseTypes": ["payment", "indemnity", "termination"],
+    "comment": "TODO: Verify these clause types after manual review"
+  },
+
+  "expectedClauseTypes": {
+    "mustDetect": ["payment", "indemnity", "warranty", "termination", "dispute_resolution", "insurance"],
+    "comment": "Key clause types that should be identified"
+  },
+
+  "keyRiskFactors": [
+    "Pay-when-paid clause (Article 3.2)",
+    "Broad indemnification (Article 8)",
+    "No compensation for delays (Article 4.3)",
+    "10% retainage (Article 3.3)",
+    "Wrongful termination limited to termination for convenience (Article 11)"
+  ],
+
+  "notes": "TODO: Complete manual analysis and fill in expected risk score"
+}

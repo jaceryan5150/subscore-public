@@ -1,0 +1,35 @@
+# CODEOWNERS file
+#
+# This file defines individuals or teams that are responsible for code in this repository.
+# Code owners are automatically requested for review when someone opens a pull request
+# that modifies code that they own.
+#
+# Note: For private repos on GitHub Free, this is documentation only.
+# To enforce reviews, upgrade to GitHub Pro for branch protection rules.
+#
+# Learn more: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+* @jaceryan5150
+
+# Backend code
+/backend/ @jaceryan5150
+
+# Database schema changes - CRITICAL - requires extra scrutiny
+/backend/prisma/schema.prisma @jaceryan5150
+/backend/prisma/migrations/ @jaceryan5150
+
+# Security-sensitive files - requires review
+/.github/ @jaceryan5150
+/backend/src/middleware/ @jaceryan5150
+/backend/src/lib/envValidator.ts @jaceryan5150
+
+# Configuration files - requires review
+*.env.template @jaceryan5150
+.gitignore @jaceryan5150
+tsconfig*.json @jaceryan5150
+
+# CI/CD and deployment - requires review
+/.github/workflows/ @jaceryan5150
+Dockerfile* @jaceryan5150
+docker-compose*.yml @jaceryan5150

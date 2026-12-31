@@ -1,0 +1,84 @@
+COMMERCIAL ELECTRICAL SUBCONTRACT AGREEMENT
+
+This Subcontract Agreement (“Agreement”) is made as of [Date], by and between:
+
+Contractor: Lone Star Build Group, LLC, a Texas limited liability company
+1200 Commerce Street, Suite 400, Dallas, TX 75201
+
+Subcontractor: MetroSpark Electric, Inc., a Texas corporation
+4550 Regal Row, Dallas, TX 75247
+
+Project: 3rd Floor Tenant Improvement – “Trinity Plaza”
+Project Address: 500 N. Akard Street, Dallas, TX 75201
+Owner: Trinity Plaza Holdings, LP
+
+1. CONTRACT DOCUMENTS AND FLOW-DOWN
+
+1.1 Contractor has entered into a prime contract with Owner (“Prime Contract”).
+1.2 The Prime Contract (including general conditions, drawings, specifications, addenda, and modifications) is incorporated by reference.
+1.3 Subcontractor assumes toward Contractor all obligations Contractor assumes toward Owner to the extent they relate to Subcontractor’s Work.
+
+2. SCOPE OF WORK
+
+2.1 Subcontractor shall furnish all labor, materials, equipment, supervision, layout, tools, and services necessary to complete the Division 26 – Electrical work, including but not limited to:
+- Demolition of existing branch circuitry as indicated
+- New panelboards, feeders, and branch circuits
+- Lighting fixtures, controls, and emergency/egress lighting
+- Power to mechanical equipment and appliances
+- Fire alarm device wiring and coordination with FA vendor
+- Testing, labeling, as-builts, and O&M manuals
+
+2.2 Exclusions and clarifications are set forth in Exhibit A – Scope of Work.
+
+3. CONTRACT SUM AND PAYMENT
+
+3.1 Contractor shall pay Subcontractor a lump sum of $312,000.00 (“Subcontract Sum”), subject to additions and deductions by written change orders.
+3.2 Progress payments will be made monthly based on work in place and materials suitably stored, but only to the extent Contractor has been paid by Owner for Subcontractor’s Work (pay-when-paid condition).
+3.3 Retainage of 10% shall be withheld from each progress payment and released with final payment, subject to completion, close-out deliverables, and lien waivers.
+3.4 As a condition precedent to payment, Subcontractor shall provide sworn pay applications, conditional/unconditional lien waivers, and lower-tier releases as reasonably required.
+
+4. TIME AND SCHEDULING
+
+4.1 Time is of the essence. Subcontractor shall commence Work within 5 calendar days of written notice to proceed and shall diligently prosecute the Work in accordance with Contractor’s schedule, as updated.
+4.2 Contractor may resequence Subcontractor’s Work without entitlement to additional compensation.
+4.3 Subcontractor’s sole remedy for delay, disruption, or interference not caused by its own fault shall be a time extension equal to any extension granted to Contractor by Owner for such event; no monetary compensation for delay or impact shall be owed unless Contractor actually recovers such amounts from Owner specifically for Subcontractor’s Work.
+
+5. CHANGES
+
+5.1 Subcontractor shall not perform extra or changed Work without a written change order or construction change directive issued by Contractor’s Project Manager.
+5.2 If the parties cannot agree on price or time, Subcontractor shall proceed on a time-and-materials, not-to-exceed basis as directed, and the dispute shall be resolved under Article 12.
+
+6. SAFETY
+
+6.1 Subcontractor is solely responsible for the safety of its employees and lower-tier subcontractors and shall comply with all applicable OSHA and local safety requirements and Contractor’s project safety program.
+6.2 Subcontractor shall immediately correct unsafe conditions when directed and may be back-charged for Contractor’s costs if it fails to do so.
+
+7. INSURANCE
+
+7.1 Subcontractor shall maintain, at its own cost:
+- CGL: $1,000,000 per occurrence / $2,000,000 aggregate
+- Auto Liability: $1,000,000 combined single limit
+- Workers’ Comp and Employer’s Liability as required by Texas law
+- Umbrella/Excess: $2,000,000 per occurrence
+
+7.2 Contractor, Owner, and any additional parties required by the Prime Contract shall be named as additional insureds for ongoing and completed operations, on a primary and non-contributory basis, with waiver of subrogation.
+
+8. INDEMNIFICATION
+
+Subcontractor shall indemnify and hold harmless Contractor and Owner from claims, damages, and expenses, including reasonable attorneys’ fees, arising out of or relating to Subcontractor’s Work, to the extent caused by the negligence or misconduct of Subcontractor or those for whom it is responsible.
+
+9. CLEANUP
+
+Subcontractor shall keep its areas free of debris and remove waste daily. If Subcontractor fails to clean up after 24-hour written notice, Contractor may perform cleanup and deduct the cost plus 15% markup from amounts otherwise due.
+
+10. WARRANTY
+
+Subcontractor warrants that all Work shall be free of defects and in conformance with the Contract Documents for one (1) year from the date of Substantial Completion of the Project, or longer if required by the Prime Contract.
+
+11. DEFAULT AND TERMINATION
+
+If Subcontractor fails to promptly and properly perform or correct its Work, pay its obligations, maintain insurance, or otherwise breaches this Agreement, and fails to cure within 3 days after written notice, Contractor may supplement or terminate Subcontractor and complete the Work, charging all resulting costs, including reasonable overhead and attorneys’ fees, against the Subcontract Sum. Any wrongful termination shall be deemed a termination for convenience, limiting Subcontractor to payment for completed Work only.
+
+12. DISPUTES
+
+Disputes not involving Owner shall be resolved by binding arbitration under the Construction Industry Rules of the American Arbitration Association in Dallas County, Texas.

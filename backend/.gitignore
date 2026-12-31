@@ -1,0 +1,17 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+
+# Uploads (local storage)
+uploads/
+
+# Dependencies (covered by root, but for clarity)
+node_modules/
+
+# Prisma
+prisma/migrations/*.sql
